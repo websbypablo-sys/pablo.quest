@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0" name="viewport"/>
+<title>PabloQuest | Centro de Mando</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "secondary-fixed": "#dee0ff", "on-surface-variant": "#bac9cc", "on-secondary-fixed": "#000e5e",
+          "surface-container-high": "#2a2a2a", "on-secondary-fixed-variant": "#002bcf", "tertiary-fixed-dim": "#49d7f4",
+          "tertiary-fixed": "#a8edff", "secondary-container": "#0031e8", "primary-container": "#00e5ff",
+          "outline-variant": "#3b494c", "background": "#0A0A0A", "on-primary-fixed-variant": "#004f58",
+          "on-tertiary-fixed-variant": "#004e5b", "on-tertiary-container": "#006271", "on-error-container": "#ffdad6",
+          "tertiary-container": "#56e1fe", "primary-fixed-dim": "#00daf3", "on-secondary-container": "#b6beff",
+          "on-primary": "#00363d", "secondary": "#bbc3ff", "on-secondary": "#001c95", "on-background": "#e5e2e1",
+          "surface-bright": "#3a3939", "inverse-surface": "#e5e2e1", "error": "#ffb4ab", "error-container": "#93000a",
+          "secondary-fixed-dim": "#bbc3ff", "surface-tint": "#00daf3", "on-primary-fixed": "#001f24",
+          "surface-container-lowest": "#0e0e0e", "primary": "#c3f5ff", "primary-fixed": "#9cf0ff",
+          "inverse-on-surface": "#313030", "surface-variant": "#353534", "on-tertiary-fixed": "#001f26",
+          "surface-container-highest": "#353534", "on-surface": "#e5e2e1", "on-tertiary": "#00363f",
+          "tertiary": "#c9f3ff", "on-error": "#690005", "surface-container-low": "#1c1b1b", "outline": "#849396",
+          "on-primary-container": "#00626e", "inverse-primary": "#006875", "surface": "#131313",
+          "surface-container": "#201f1f", "surface-dim": "#131313"
+        },
+        borderRadius: { DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem" },
+        spacing: { xs: "8px", "margin-desktop": "48px", base: "4px", xl: "64px", md: "24px", gutter: "16px", lg: "40px", sm: "16px", "margin-mobile": "20px" },
+        fontFamily: { "headline-lg-mobile": ["Geist"], "display-lg": ["Geist"], "data-bold": ["Inter"], "headline-lg": ["Geist"], "label-caps": ["JetBrains Mono"], "stat-lg": ["JetBrains Mono"], "body-md": ["Inter"] },
+        fontSize: {
+          "headline-lg-mobile": ["24px", { lineHeight: "1.2", fontWeight: "600" }],
+          "display-lg": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "700" }],
+          "data-bold": ["16px", { lineHeight: "1.4", letterSpacing: "0.01em", fontWeight: "600" }],
+          "headline-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "label-caps": ["12px", { lineHeight: "1.0", letterSpacing: "0.1em", fontWeight: "500" }],
+          "stat-lg": ["24px", { lineHeight: "1.0", fontWeight: "700" }],
+          "body-md": ["16px", { lineHeight: "1.6", fontWeight: "400" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { background-color: #0A0A0A; color: #e5e2e1; overflow-x: hidden; min-height: max(884px, 100dvh); }
+  .cyber-glow-primary { box-shadow: 0 0 15px rgba(0, 229, 255, 0.2); }
+  .pixel-grid-overlay { background-image: radial-gradient(circle, #3b494c 1px, transparent 1px); background-size: 16px 16px; opacity: 0.1; }
+  .glow-aura { filter: drop-shadow(0 0 12px rgba(0, 218, 243, 0.4)); }
+  .xp-bar-texture { background-image: linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 4px 100%; }
+  @keyframes pulse-aura { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.05); } }
+  .animate-aura { animation: pulse-aura 3s ease-in-out infinite; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  .toast { animation: toastIn 0.25s ease-out; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+  input[type="date"] { color-scheme: dark; }
+  .spinner { border: 3px solid #201f1f; border-top: 3px solid #00e5ff; border-radius: 50%; width: 32px; height: 32px; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
+
+<div id="loading-overlay" class="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center gap-4">
+  <div class="spinner"></div>
+  <span class="font-label-caps text-label-caps text-on-surface-variant tracking-widest">CARGANDO SISTEMA...</span>
+</div>
+
+<div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[90] flex flex-col gap-2 items-center w-[92%] max-w-sm"></div>
+
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile py-base bg-background/80 backdrop-blur-md border-b border-outline-variant">
+  <div class="flex items-center gap-xs">
+    <span class="font-label-caps text-label-caps tracking-widest text-primary-container">PabloQuest</span>
+  </div>
+  <div class="flex items-center gap-sm">
+    <div class="bg-surface-container-high px-sm py-xs rounded flex items-center gap-xs cursor-pointer" onclick="switchTab('config')">
+      <span class="material-symbols-outlined text-primary-container text-[18px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+      <span class="font-data-bold text-data-bold text-primary" id="header-coins">0 PC</span>
+    </div>
+    <div id="header-avatar-wrap" class="w-8 h-8 rounded-full border border-primary-container overflow-hidden cursor-pointer flex items-center justify-center bg-surface-container-lowest" onclick="switchTab('inicio')">
+      <span class="material-symbols-outlined text-primary-container text-[18px]">shield_person</span>
+    </div>
+  </div>
+</header>
+
+<main class="pt-24 pb-32 px-margin-mobile max-w-5xl mx-auto relative min-h-screen">
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full h-full pixel-grid-overlay -z-10 pointer-events-none"></div>
+
+  <!-- TAB: INICIO -->
+  <div class="tab-content active space-y-lg" id="tab-inicio"></div>
+
+  <!-- TAB: CHECK-IN -->
+  <div class="tab-content space-y-lg" id="tab-checkin"></div>
+
+  <!-- TAB: MES -->
+  <div class="tab-content space-y-lg" id="tab-mes"></div>
+
+  <!-- TAB: OBJETIVOS -->
+  <div class="tab-content space-y-lg" id="tab-objetivos"></div>
+
+  <!-- TAB: LOGROS -->
+  <div class="tab-content space-y-lg" id="tab-logros"></div>
+
+  <!-- TAB: CONFIG -->
+  <div class="tab-content space-y-lg" id="tab-config"></div>
+</main>
+
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 pb-6 bg-surface-container-lowest border-t border-outline-variant rounded-t-xl" id="bottom-nav">
+  <button class="nav-btn flex flex-col items-center justify-center p-2 rounded-full transition-all duration-300" data-target="inicio">
+    <span class="material-symbols-outlined">person_pin</span>
+  </button>
+  <button class="nav-btn flex flex-col items-center justify-center p-2 rounded-full transition-all duration-300" data-target="checkin">
+    <span class="material-symbols-outlined">event_available</span>
+  </button>
+  <button class="nav-btn flex flex-col items-center justify-center p-2 rounded-full transition-all duration-300" data-target="mes">
+    <span class="material-symbols-outlined">calendar_month</span>
+  </button>
+  <button class="nav-btn flex flex-col items-center justify-center p-2 rounded-full transition-all duration-300" data-target="objetivos">
+    <span class="material-symbols-outlined">ads_click</span>
+  </button>
+  <button class="nav-btn flex flex-col items-center justify-center p-2 rounded-full transition-all duration-300" data-target="logros">
+    <span class="material-symbols-outlined">military_tech</span>
+  </button>
+</nav>
+
+<script>
+/* ============================== CONFIG / DATOS BASE ============================== */
+
+const ICON_OPTIONS = [
+  { value: 'psychology', label: 'Mente / Deep Work' },
+  { value: 'smartphone', label: 'Móvil / Redes' },
+  { value: 'fitness_center', label: 'Gimnasio' },
+  { value: 'restaurant', label: 'Comida' },
+  { value: 'nightlight', label: 'Rutina nocturna' },
+  { value: 'bedtime', label: 'Dormir' },
+  { value: 'sports_tennis', label: 'Tenis / Deporte' },
+  { value: 'water_drop', label: 'Hidratación' },
+  { value: 'self_improvement', label: 'Meditación' },
+  { value: 'menu_book', label: 'Lectura' },
+  { value: 'edit_note', label: 'Escritura' },
+  { value: 'work', label: 'Trabajo' },
+  { value: 'paid', label: 'Dinero' },
+  { value: 'block', label: 'Evitar algo' },
+  { value: 'directions_run', label: 'Correr' },
+  { value: 'school', label: 'Estudio' },
+  { value: 'code', label: 'Código' },
+  { value: 'phone_disabled', label: 'Sin móvil' },
+  { value: 'star', label: 'Otro (estrella)' }
+];
+
+const DEFAULT_HABITS = [
+  { id: 'deep-work', name: 'Trabajo Profundo', icon: 'psychology', kind: 'counter', unit: 'min', coinsPerUnit: 1, frequency: 'diario' },
+  { id: 'redes-sociales', name: 'Redes Sociales', icon: 'smartphone', kind: 'counter', unit: 'min', coinsPerUnit: -1, frequency: 'diario' },
+  { id: 'gimnasio', name: 'Rigor Físico', icon: 'fitness_center', kind: 'boolean', coinValue: 20, frequency: 'diario' },
+  { id: 'comida-sana', name: 'Comida Saludable', icon: 'restaurant', kind: 'boolean', coinValue: 15, frequency: 'diario' },
+  { id: 'rutina-nocturna', name: 'Rutina Nocturna', icon: 'nightlight', kind: 'boolean', coinValue: 15, frequency: 'ocasional' },
+  { id: 'dormir-2330', name: 'Dormir Antes de 23:30', icon: 'bedtime', kind: 'boolean', coinValue: 10, frequency: 'ocasional' },
+  { id: 'tenis', name: 'Tenis', icon: 'sports_tennis', kind: 'boolean', coinValue: 15, frequency: 'ocasional' },
+  { id: 'movil-noche', name: 'Móvil Antes de Dormir', icon: 'phone_disabled', kind: 'boolean', coinValue: -20, frequency: 'ocasional' }
+];
+
+const LEVELS = [
+  { name: 'Aprendiz', min: 0, max: 100 },
+  { name: 'Disciplinado', min: 100, max: 300 },
+  { name: 'Enfocado', min: 300, max: 700 },
+  { name: 'Estratega', min: 700, max: 1500 },
+  { name: 'Maestro del Hábito', min: 1500, max: 3000 },
+  { name: 'Leyenda', min: 3000, max: Infinity }
+];
+
+const ACHIEVEMENTS = [
+  { id: 'ach-100', name: '100 Pablocoins', icon: 'military_tech', check: (s) => s.total >= 100 },
+  { id: 'ach-300', name: '300 Pablocoins', icon: 'workspace_premium', check: (s) => s.total >= 300 },
+  { id: 'ach-700', name: '700 Pablocoins', icon: 'emoji_events', check: (s) => s.total >= 700 },
+  { id: 'ach-1500', name: '1.500 Pablocoins', icon: 'diamond', check: (s) => s.total >= 1500 },
+  { id: 'ach-3000', name: '3.000 Pablocoins — Leyenda', icon: 'auto_awesome', check: (s) => s.total >= 3000 },
+  { id: 'ach-streak7', name: 'Racha de 7 días', icon: 'local_fire_department', check: (s) => s.streak >= 7 },
+  { id: 'ach-streak30', name: 'Racha de 30 días', icon: 'whatshot', check: (s) => s.streak >= 30 },
+  { id: 'ach-deepwork', name: '120 min de Deep Work en un día', icon: 'psychology', check: (s) => s.maxDeepWork >= 120 },
+  { id: 'ach-noig', name: 'Un día entero sin redes sociales', icon: 'block', check: (s) => s.daysNoSocial >= 1 },
+  { id: 'ach-objetivo', name: 'Primer objetivo completado', icon: 'flag', check: (s) => s.completedObjectives >= 1 }
+];
+
+/* ============================== ESTADO ============================== */
+
+let state = {
+  habits: [],
+  checkins: {},
+  objectives: [],
+  unlocked: [],
+  avatar: null,
+  currentTab: 'inicio',
+  checkinDate: todayKey(),
+  checkinShownOccasional: new Set(),
+  mesView: startOfMonth(new Date()),
+  editingHabitId: undefined,
+  editingObjectiveId: undefined
+};
+
+/* ============================== STORAGE HELPERS ============================== */
+
+async function getJSON(key, fallback) {
+  try {
+    const res = await window.storage.get(key, false);
+    if (!res || res.value === undefined || res.value === null) return fallback;
+    return JSON.parse(res.value);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+async function setJSON(key, value) {
+  try {
+    const res = await window.storage.set(key, JSON.stringify(value), false);
+    if (!res) console.error('No se pudo guardar', key);
+    return res;
+  } catch (e) {
+    console.error('Error guardando', key, e);
+    return null;
+  }
+}
+
+/* ============================== UTILIDADES DE FECHA ============================== */
+
+function todayKey() { return toKey(new Date()); }
+function toKey(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function daysInMonth(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); }
+function monthLabel(d) {
+  return d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase());
+}
+
+/* ============================== CÁLCULOS ============================== */
+
+function habitById(id) { return state.habits.find(h => h.id === id); }
+
+function dailyBalance(dateKey) {
+  const day = state.checkins[dateKey];
+  if (!day) return 0;
+  let total = 0;
+  for (const habitId in day) {
+    const h = habitById(habitId);
+    if (!h) continue;
+    const v = day[habitId];
+    if (h.kind === 'boolean') total += v ? Number(h.coinValue) : 0;
+    else total += (Number(v) || 0) * Number(h.coinsPerUnit);
+  }
+  return total;
+}
+
+function totalCoins() {
+  return Object.keys(state.checkins).reduce((sum, k) => sum + dailyBalance(k), 0);
+}
+
+function currentStreak() {
+  let count = 0;
+  let cursor = new Date();
+  if (!state.checkins[toKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+  while (true) {
+    const key = toKey(cursor);
+    if (!state.checkins[key]) break;
+    if (dailyBalance(key) < 0) break;
+    count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
+
+function last7Days() {
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    out.push({ key: toKey(d), balance: dailyBalance(toKey(d)), hasData: !!state.checkins[toKey(d)] });
+  }
+  return out;
+}
+
+function levelForTotal(total) {
+  const t = Math.max(0, total);
+  for (let i = 0; i < LEVELS.length; i++) {
+    const lvl = LEVELS[i];
+    if (t < lvl.max) {
+      const progress = lvl.max === Infinity ? 1 : (t - lvl.min) / (lvl.max - lvl.min);
+      return { ...lvl, index: i + 1, progress, total: t };
+    }
+  }
+  const last = LEVELS[LEVELS.length - 1];
+  return { ...last, index: LEVELS.length, progress: 1, total: t };
+}
+
+function achievementStats() {
+  const total = totalCoins();
+  const streak = currentStreak();
+  let maxDeepWork = 0, daysNoSocial = 0;
+  for (const key in state.checkins) {
+    const day = state.checkins[key];
+    if (day['deep-work'] !== undefined) maxDeepWork = Math.max(maxDeepWork, Number(day['deep-work']) || 0);
+    if (habitById('redes-sociales') && day['redes-sociales'] !== undefined && Number(day['redes-sociales']) === 0) daysNoSocial++;
+  }
+  const completedObjectives = state.objectives.filter(o => o.completed).length;
+  return { total, streak, maxDeepWork, daysNoSocial, completedObjectives };
+}
+
+function computeUnlocked() {
+  const stats = achievementStats();
+  return ACHIEVEMENTS.filter(a => a.check(stats)).map(a => a.id);
+}
+
+/* ============================== TOASTS ============================== */
+
+function showToast(text, tone = 'primary') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const toneClasses = tone === 'error'
+    ? 'border-error text-error bg-error-container/20'
+    : 'border-primary-container text-primary bg-surface-container-lowest';
+  el.className = `toast w-full px-sm py-xs border ${toneClasses} rounded font-data-bold text-data-bold text-center`;
+  el.textContent = text;
+  container.appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity 0.4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 2600);
+}
+
+/* ============================== AVATAR ============================== */
+
+function readAndCompressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 320;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(size / img.width, size / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        const x = (size - w) / 2, y = (size - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => reject(new Error('No se pudo leer la imagen'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleAvatarFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await readAndCompressImage(file);
+    state.avatar = dataUrl;
+    await setJSON('avatar', dataUrl);
+    updateHeaderAvatar();
+    renderHome();
+    renderConfig();
+    showToast('Avatar actualizado');
+  } catch (err) {
+    console.error(err);
+    showToast('No se pudo procesar la imagen', 'error');
+  }
+}
+
+async function removeAvatar() {
+  state.avatar = null;
+  await setJSON('avatar', null);
+  updateHeaderAvatar();
+  renderHome();
+  renderConfig();
+}
+
+function updateHeaderAvatar() {
+  const wrap = document.getElementById('header-avatar-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = state.avatar
+    ? `<img src="${state.avatar}" class="w-full h-full object-cover" />`
+    : `<span class="material-symbols-outlined text-primary-container text-[18px]">shield_person</span>`;
+}
+
+/* ============================== NAVEGACIÓN ============================== */
+
+function switchTab(targetId) {
+  state.currentTab = targetId;
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${targetId}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const active = btn.dataset.target === targetId;
+    btn.classList.toggle('bg-secondary-container', active);
+    btn.classList.toggle('text-primary-container', active);
+    btn.classList.toggle('drop-shadow-[0_0_8px_rgba(0,229,255,0.3)]', active);
+    btn.classList.toggle('text-on-surface-variant', !active);
+    if (icon) icon.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0";
+  });
+  renderAll();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.target)));
+
+/* ============================== RENDER: INICIO ============================== */
+
+function renderHome() {
+  const total = totalCoins();
+  const lvl = levelForTotal(total);
+  const streak = currentStreak();
+  const week = last7Days();
+  const maxAbs = Math.max(1, ...week.map(d => Math.abs(d.balance)));
+  const todayKeyStr = todayKey();
+  const todayHabits = state.checkins[todayKeyStr] || null;
+  const relevantHabits = state.habits.filter(h => h.frequency !== 'ocasional' || (todayHabits && todayHabits[h.id] !== undefined));
+  const doneCount = todayHabits ? relevantHabits.filter(h => todayHabits[h.id] !== undefined).length : 0;
+
+  const ringCount = Math.min(3, Math.ceil(lvl.index / 2));
+  const ringsHtml = Array.from({ length: ringCount }).map((_, i) =>
+    `<div class="absolute inset-0 rounded-full border border-primary-container/${30 - i * 8}" style="transform: scale(${1 + (i + 1) * 0.08})"></div>`
+  ).join('');
+
+  document.getElementById('tab-inicio').innerHTML = `
+    <section class="flex flex-col items-center justify-center text-center py-base">
+      <div class="relative group">
+        <div class="absolute inset-0 bg-primary-container/20 rounded-full blur-3xl animate-aura -z-10 scale-150"></div>
+        <div class="relative w-48 h-48 md:w-56 md:h-56 rounded-full p-1 border-2 border-primary-container/40 glow-aura">
+          ${ringsHtml}
+          <div class="w-full h-full rounded-full bg-surface-container-lowest border-2 border-primary flex items-center justify-center overflow-hidden">
+            ${state.avatar ? `<img src="${state.avatar}" class="w-full h-full object-cover" />` : `<span class="material-symbols-outlined text-primary-container" style="font-size:88px;">shield_person</span>`}
+          </div>
+        </div>
+        <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-primary-container text-on-primary-container font-label-caps text-[10px] px-3 py-1 rounded-full shadow-lg border border-background whitespace-nowrap">
+          NIVEL ${lvl.index} ${lvl.name.toUpperCase()}
+        </div>
+      </div>
+      <div class="mt-lg space-y-xs">
+        <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Estado del Sistema: ${total >= 0 ? 'Óptimo' : 'Atención'}</h1>
+        <p class="font-label-caps text-label-caps text-on-surface-variant">COMANDANTE PABLO</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <div class="bg-surface-container-lowest p-sm border border-outline-variant flex flex-col justify-between">
+        <div class="flex justify-between items-start">
+          <span class="font-label-caps text-label-caps text-on-surface-variant">BALANCE TOTAL</span>
+          <span class="material-symbols-outlined text-primary-container">account_balance_wallet</span>
+        </div>
+        <div class="mt-md">
+          <div class="flex items-baseline gap-xs">
+            <span class="font-stat-lg text-stat-lg text-primary-container">${total}</span>
+            <span class="font-label-caps text-label-caps text-on-surface-variant">PABLOCOINS</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-sm border border-outline-variant flex flex-col justify-between">
+        <div class="flex justify-between items-start">
+          <span class="font-label-caps text-label-caps text-on-surface-variant">RACHA</span>
+          <span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+        </div>
+        <div class="mt-md">
+          <div class="flex items-baseline gap-xs">
+            <span class="font-stat-lg text-stat-lg text-on-background">${streak}</span>
+            <span class="font-label-caps text-label-caps text-on-surface-variant">DÍAS ACTIVOS</span>
+          </div>
+          <div class="flex gap-1 mt-sm">
+            ${week.map(d => `<div class="h-1 flex-1 ${d.balance > 0 ? 'bg-primary-container' : d.hasData ? 'bg-error/60' : 'bg-surface-container-high'}"></div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-sm border border-outline-variant flex flex-col justify-between">
+        <div class="flex justify-between items-start">
+          <span class="font-label-caps text-label-caps text-on-surface-variant">CARGA SEMANAL</span>
+          <span class="material-symbols-outlined text-primary">monitoring</span>
+        </div>
+        <div class="flex items-end justify-between h-12 mt-md gap-1">
+          ${week.map(d => {
+            const h = Math.max(6, Math.round((Math.abs(d.balance) / maxAbs) * 100));
+            const color = !d.hasData ? 'bg-surface-container-high' : d.balance >= 0 ? 'bg-primary-container' : 'bg-error/70';
+            return `<div class="w-full ${color} rounded-t-xs" style="height:${h}%"></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-sm">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-xs">
+        <h2 class="font-label-caps text-label-caps tracking-widest text-on-surface-variant uppercase">Registro de Misión: Hoy</h2>
+        <span class="text-[10px] font-label-caps text-primary-container">${doneCount}/${relevantHabits.length} REGISTRADOS</span>
+      </div>
+      <div class="space-y-xs">
+        ${relevantHabits.length === 0 ? emptyState('Aún no tienes hábitos. Ve a Configuración para crear el primero.') :
+          relevantHabits.map(h => {
+            const v = todayHabits ? todayHabits[h.id] : undefined;
+            const registered = v !== undefined;
+            const display = h.kind === 'boolean' ? (v ? 'HECHO' : 'NO HECHO') : (registered ? `${v} ${h.unit || ''}` : 'SIN REGISTRAR');
+            return `
+            <div class="bg-surface-container-low border border-outline-variant p-sm flex items-center justify-between hover:border-outline transition-colors">
+              <div class="flex items-center gap-md">
+                <div class="w-10 h-10 bg-surface-container-high text-on-surface-variant flex items-center justify-center rounded-xs">
+                  <span class="material-symbols-outlined">${h.icon}</span>
+                </div>
+                <div>
+                  <p class="font-data-bold text-data-bold text-on-surface">${escapeHtml(h.name)}</p>
+                  <p class="font-label-caps text-[10px] text-on-surface-variant">${h.kind === 'boolean' ? (h.coinValue >= 0 ? 'SUMA' : 'RESTA') + ' ' + Math.abs(h.coinValue) + ' PC' : (h.coinsPerUnit >= 0 ? '+' : '') + h.coinsPerUnit + ' PC / ' + (h.unit || 'unidad')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-xs ${registered ? (h.kind === 'boolean' ? (v ? 'text-primary' : 'text-error') : 'text-primary') : 'text-on-surface-variant'}">
+                <span class="font-label-caps text-[10px]">${display}</span>
+              </div>
+            </div>`;
+          }).join('')}
+      </div>
+    </section>
+
+    <section class="bg-surface-container-high/50 p-sm rounded-xl border border-outline-variant/30">
+      <div class="flex justify-between items-center mb-xs">
+        <span class="font-label-caps text-[10px] text-on-surface-variant">PROGRESO NIVEL ${lvl.index}${lvl.max !== Infinity ? '' : ' (MÁXIMO)'}</span>
+        <span class="font-label-caps text-[10px] text-primary-container">${lvl.max === Infinity ? total + ' PC' : `${Math.max(0, total - lvl.min)} / ${lvl.max - lvl.min} PC`}</span>
+      </div>
+      <div class="w-full h-2 bg-background rounded-full overflow-hidden border border-outline-variant/20">
+        <div class="h-full bg-gradient-to-r from-secondary-container to-primary-container xp-bar-texture" style="width:${Math.round(lvl.progress * 100)}%"></div>
+      </div>
+    </section>
+  `;
+}
+
+function emptyState(text) {
+  return `<div class="border border-dashed border-outline-variant rounded p-md text-center text-on-surface-variant font-body-md text-sm">${text}</div>`;
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ============================== RENDER: CHECK-IN ============================== */
+
+function renderCheckin() {
+  const date = state.checkinDate;
+  const dayData = state.checkins[date] || {};
+  const balance = dailyBalance(date);
+
+  const diarioHabits = state.habits.filter(h => h.frequency !== 'ocasional');
+  const occasionalHabits = state.habits.filter(h => h.frequency === 'ocasional');
+  const shownOccasionalIds = new Set([
+    ...occasionalHabits.filter(h => dayData[h.id] !== undefined).map(h => h.id),
+    ...state.checkinShownOccasional
+  ]);
+  const visibleOccasional = occasionalHabits.filter(h => shownOccasionalIds.has(h.id));
+  const availableToAdd = occasionalHabits.filter(h => !shownOccasionalIds.has(h.id));
+
+  document.getElementById('tab-checkin').innerHTML = `
+    <section class="py-base space-y-sm">
+      <div class="space-y-xs">
+        <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Check-in Diario</h1>
+        <p class="font-label-caps text-label-caps text-on-surface-variant">REGISTRO DE HÁBITOS</p>
+      </div>
+      <div class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant p-sm rounded">
+        <input type="date" id="checkin-date-input" value="${date}" max="${todayKey()}"
+          class="bg-transparent text-on-surface font-data-bold text-data-bold outline-none border-b border-indigo-400 focus:border-primary-container" />
+        <span class="font-stat-lg text-stat-lg ${balance >= 0 ? 'text-primary-container' : 'text-error'}">${balance >= 0 ? '+' : ''}${balance} PC</span>
+      </div>
+    </section>
+
+    ${diarioHabits.length > 0 ? `
+    <section class="space-y-md">
+      <h2 class="font-label-caps text-[10px] tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Hábitos Diarios</h2>
+      <div class="space-y-md" id="checkin-diario-list">
+        ${diarioHabits.map(h => renderCheckinHabitRow(h, dayData[h.id], false)).join('')}
+      </div>
+    </section>` : ''}
+
+    <section class="space-y-md">
+      <h2 class="font-label-caps text-[10px] tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Hábitos de Hoy</h2>
+      <div class="space-y-md" id="checkin-occasional-list">
+        ${visibleOccasional.length === 0 ? '' : visibleOccasional.map(h => renderCheckinHabitRow(h, dayData[h.id], true)).join('')}
+      </div>
+      ${availableToAdd.length > 0 ? `
+      <div class="flex gap-2 items-center pt-xs">
+        <select id="occasional-picker" class="flex-1 bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface text-sm">
+          ${availableToAdd.map(h => `<option value="${h.id}">${escapeHtml(h.name)}</option>`).join('')}
+        </select>
+        <button id="btn-add-occasional" type="button" class="px-sm py-xs bg-surface-container-high text-primary-container font-data-bold text-sm rounded whitespace-nowrap">+ Añadir a hoy</button>
+      </div>` : (occasionalHabits.length === 0 ? emptyState('No tienes hábitos ocasionales. Créalos en Configuración marcando "Ocasional".') : '')}
+    </section>
+
+    ${state.habits.length === 0 ? emptyState('No tienes hábitos creados todavía. Ve a Configuración (icono de monedas arriba) para añadir el primero.') : ''}
+    ${state.habits.length > 0 ? `<button id="btn-save-checkin" class="w-full py-md bg-primary-container text-on-primary-container font-data-bold text-data-bold rounded-lg mt-xl hover:bg-primary transition-colors cyber-glow-primary">Guardar Día</button>` : ''}
+  `;
+
+  document.getElementById('checkin-date-input').addEventListener('change', (e) => {
+    state.checkinDate = e.target.value;
+    state.checkinShownOccasional = new Set();
+    renderCheckin();
+  });
+
+  const saveBtn = document.getElementById('btn-save-checkin');
+  if (saveBtn) saveBtn.addEventListener('click', saveCheckin);
+
+  const addBtn = document.getElementById('btn-add-occasional');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const picker = document.getElementById('occasional-picker');
+    if (!picker || !picker.value) return;
+    state.checkinShownOccasional.add(picker.value);
+    renderCheckin();
+  });
+
+  document.querySelectorAll('[data-remove-occasional]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.checkinShownOccasional.delete(btn.dataset.removeOccasional);
+      renderCheckin();
+    });
+  });
+
+  document.querySelectorAll('[data-counter-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(`input-${btn.dataset.habitId}`);
+      const step = Number(btn.dataset.counterStep);
+      const current = Number(input.value) || 0;
+      input.value = Math.max(0, current + step);
+    });
+  });
+}
+
+function renderCheckinHabitRow(h, currentValue, occasional) {
+  const removeBtnHtml = occasional
+    ? `<button type="button" data-remove-occasional="${h.id}" class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]">close</span></button>`
+    : '';
+  if (h.kind === 'boolean') {
+    const checked = !!currentValue;
+    return `
+    <div class="bg-surface-container-lowest p-sm border border-outline-variant flex items-center justify-between group">
+      <div class="flex items-center gap-md">
+        <div class="w-10 h-10 bg-surface-container-high text-on-surface-variant flex items-center justify-center rounded-xs">
+          <span class="material-symbols-outlined">${h.icon}</span>
+        </div>
+        <div>
+          <p class="font-data-bold text-data-bold text-on-surface">${escapeHtml(h.name)}</p>
+          <p class="font-label-caps text-[10px] text-on-surface-variant">${h.coinValue >= 0 ? '+' : ''}${h.coinValue} PC</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input id="input-${h.id}" data-habit-id="${h.id}" data-kind="boolean" ${checked ? 'checked' : ''} class="sr-only peer" type="checkbox" />
+          <div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+        </label>
+        ${removeBtnHtml}
+      </div>
+    </div>`;
+  }
+  const val = currentValue !== undefined ? currentValue : 0;
+  return `
+  <div class="bg-surface-container-lowest p-sm border border-outline-variant flex items-center justify-between group">
+    <div class="flex items-center gap-md">
+      <div class="w-10 h-10 bg-surface-container-high text-on-surface-variant flex items-center justify-center rounded-xs">
+        <span class="material-symbols-outlined">${h.icon}</span>
+      </div>
+      <div>
+        <p class="font-data-bold text-data-bold text-on-surface">${escapeHtml(h.name)}</p>
+        <p class="font-label-caps text-[10px] text-on-surface-variant">${h.coinsPerUnit >= 0 ? '+' : ''}${h.coinsPerUnit} PC / ${h.unit || 'unidad'}</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" data-counter-step="-5" data-habit-id="${h.id}" class="w-8 h-8 flex items-center justify-center bg-surface-container-high text-on-surface rounded hover:bg-surface-variant">-</button>
+      <input id="input-${h.id}" data-habit-id="${h.id}" data-kind="counter" type="number" min="0" value="${val}"
+        class="font-stat-lg text-lg w-16 text-center bg-transparent border-b border-indigo-400 focus:border-primary-container outline-none" />
+      <button type="button" data-counter-step="5" data-habit-id="${h.id}" class="w-8 h-8 flex items-center justify-center bg-surface-container-high text-on-surface rounded hover:bg-surface-variant">+</button>
+      ${removeBtnHtml}
+    </div>
+  </div>`;
+}
+
+async function saveCheckin() {
+  const before = new Set(computeUnlocked());
+  const dayData = {};
+  state.habits.forEach(h => {
+    const input = document.getElementById(`input-${h.id}`);
+    if (!input) return;
+    if (h.kind === 'boolean') dayData[h.id] = input.checked;
+    else dayData[h.id] = Number(input.value) || 0;
+  });
+  state.checkins[state.checkinDate] = dayData;
+  await setJSON('checkins', state.checkins);
+
+  const after = computeUnlocked();
+  state.unlocked = after;
+  await setJSON('unlocked', after);
+
+  const balance = dailyBalance(state.checkinDate);
+  showToast(`Día guardado: ${balance >= 0 ? '+' : ''}${balance} Pablocoins`, balance >= 0 ? 'primary' : 'error');
+
+  after.filter(id => !before.has(id)).forEach(id => {
+    const ach = ACHIEVEMENTS.find(a => a.id === id);
+    if (ach) setTimeout(() => showToast(`🏆 Logro desbloqueado: ${ach.name}`), 700);
+  });
+
+  renderAll();
+}
+
+/* ============================== RENDER: MES ============================== */
+
+function renderMes() {
+  const view = state.mesView;
+  const first = startOfMonth(view);
+  const startWeekday = (first.getDay() + 6) % 7; // lunes=0
+  const totalDays = daysInMonth(view);
+  const todayStr = todayKey();
+
+  let cells = '';
+  for (let i = 0; i < startWeekday; i++) cells += `<div class="h-10"></div>`;
+  for (let d = 1; d <= totalDays; d++) {
+    const cellDate = new Date(view.getFullYear(), view.getMonth(), d);
+    const key = toKey(cellDate);
+    const hasData = !!state.checkins[key];
+    const balance = dailyBalance(key);
+    let cls = 'bg-surface-container-high text-on-surface-variant';
+    if (hasData) {
+      if (balance > 50) cls = 'bg-primary-container text-on-primary-container cyber-glow-primary';
+      else if (balance > 0) cls = 'bg-primary-container/50 text-on-primary-container';
+      else if (balance === 0) cls = 'bg-surface-container-high text-on-surface border border-outline-variant';
+      else if (balance > -50) cls = 'bg-error/40 text-on-surface';
+      else cls = 'bg-error text-on-error';
+    }
+    const todayRing = key === todayStr ? ' ring-1 ring-primary' : '';
+    cells += `<div data-day-key="${key}" class="h-10 w-full flex items-center justify-center rounded-sm cursor-pointer ${cls}${todayRing}">${d}</div>`;
+  }
+
+  // Estadísticas del mes
+  const monthKeys = Object.keys(state.checkins).filter(k => k.startsWith(toKey(first).slice(0, 7)));
+  const monthTotal = monthKeys.reduce((sum, k) => sum + dailyBalance(k), 0);
+  const perHabit = {};
+  monthKeys.forEach(k => {
+    const day = state.checkins[k];
+    for (const habitId in day) {
+      const h = habitById(habitId);
+      if (!h) continue;
+      const contrib = h.kind === 'boolean' ? (day[habitId] ? h.coinValue : 0) : (Number(day[habitId]) || 0) * h.coinsPerUnit;
+      perHabit[habitId] = (perHabit[habitId] || 0) + contrib;
+    }
+  });
+  const habitRows = Object.entries(perHabit).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const maxAbsHabit = Math.max(1, ...habitRows.map(r => Math.abs(r[1])));
+
+  document.getElementById('tab-mes').innerHTML = `
+    <section class="py-base">
+      <div class="flex items-center justify-between">
+        <button id="mes-prev" class="w-8 h-8 flex items-center justify-center bg-surface-container-high rounded hover:bg-surface-variant"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+        <div class="text-center">
+          <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Vista Mensual</h1>
+          <p class="font-label-caps text-label-caps text-on-surface-variant">${monthLabel(view).toUpperCase()}</p>
+        </div>
+        <button id="mes-next" class="w-8 h-8 flex items-center justify-center bg-surface-container-high rounded hover:bg-surface-variant"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+      </div>
+    </section>
+    <section class="bg-surface-container-lowest p-sm border border-outline-variant">
+      <div class="grid grid-cols-7 gap-2 mb-2 text-center font-label-caps text-[10px] text-on-surface-variant">
+        <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+      </div>
+      <div class="grid grid-cols-7 gap-2 text-center font-data-bold" id="mes-grid">${cells}</div>
+    </section>
+    <section class="bg-surface-container-lowest p-sm border border-outline-variant space-y-xs">
+      <span class="font-label-caps text-label-caps text-on-surface-variant">TOTAL DEL MES</span>
+      <div class="font-stat-lg text-stat-lg ${monthTotal >= 0 ? 'text-primary-container' : 'text-error'}">${monthTotal >= 0 ? '+' : ''}${monthTotal} PC</div>
+    </section>
+    <section class="space-y-sm">
+      <h2 class="font-label-caps text-label-caps tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Comparativa de Hábitos (Este Mes)</h2>
+      ${habitRows.length === 0 ? emptyState('Todavía no hay registros este mes.') :
+        habitRows.map(([habitId, val]) => {
+          const h = habitById(habitId);
+          const width = Math.max(4, Math.round((Math.abs(val) / maxAbsHabit) * 100));
+          return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-label-caps">
+              <span class="text-on-surface-variant">${h ? escapeHtml(h.name) : habitId}</span>
+              <span class="${val >= 0 ? 'text-primary-container' : 'text-error'}">${val >= 0 ? '+' : ''}${val} PC</span>
+            </div>
+            <div class="w-full h-2 bg-background rounded-full overflow-hidden border border-outline-variant/20">
+              <div class="h-full ${val >= 0 ? 'bg-primary-container' : 'bg-error'} xp-bar-texture" style="width:${width}%"></div>
+            </div>
+          </div>`;
+        }).join('')}
+    </section>
+  `;
+
+  document.getElementById('mes-prev').addEventListener('click', () => {
+    state.mesView = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+    renderMes();
+  });
+  document.getElementById('mes-next').addEventListener('click', () => {
+    state.mesView = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+    renderMes();
+  });
+  document.querySelectorAll('[data-day-key]').forEach(cell => {
+    cell.addEventListener('click', () => {
+      state.checkinDate = cell.dataset.dayKey;
+      switchTab('checkin');
+    });
+  });
+}
+
+/* ============================== RENDER: OBJETIVOS ============================== */
+
+function renderObjetivos() {
+  document.getElementById('tab-objetivos').innerHTML = `
+    <section class="py-base">
+      <div class="space-y-xs">
+        <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Objetivos Personales</h1>
+        <p class="font-label-caps text-label-caps text-on-surface-variant">METAS ACTIVAS</p>
+      </div>
+    </section>
+    <button id="btn-new-objective" class="w-full py-sm border-2 border-dashed border-primary-container/50 text-primary-container font-data-bold rounded flex items-center justify-center gap-2 hover:bg-primary-container/10 transition-colors">
+      <span class="material-symbols-outlined">add</span> Nuevo Objetivo
+    </button>
+    <div id="objective-form-container"></div>
+    <section class="space-y-md" id="objectives-list">
+      ${state.objectives.length === 0 ? emptyState('No tienes objetivos todavía. Añade el primero arriba.') :
+        state.objectives.map(o => `
+        <div class="bg-surface-container-lowest p-sm border border-outline-variant ${o.completed ? 'opacity-60' : ''}">
+          <div class="flex justify-between items-center mb-xs">
+            <span class="font-data-bold text-data-bold text-on-surface ${o.completed ? 'line-through' : ''}">${escapeHtml(o.title)}</span>
+            <span class="font-label-caps text-[10px] text-primary-container">${o.category.toUpperCase()}</span>
+          </div>
+          <div class="flex justify-between items-center mb-sm">
+            <span class="font-label-caps text-[10px] text-on-surface-variant">PROGRESO</span>
+            <span class="font-label-caps text-[10px] text-primary">${o.progress}%</span>
+          </div>
+          <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+            <div class="h-full bg-primary-container xp-bar-texture" style="width:${o.progress}%"></div>
+          </div>
+          <div class="flex gap-3 mt-sm justify-end">
+            <span data-obj-complete="${o.id}" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary-container text-[18px]" title="Marcar completado">task_alt</span>
+            <span data-obj-edit="${o.id}" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary text-[18px]" title="Editar">edit</span>
+            <span data-obj-delete="${o.id}" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-error text-[18px]" title="Eliminar">delete</span>
+          </div>
+        </div>`).join('')}
+    </section>
+  `;
+
+  document.getElementById('btn-new-objective').addEventListener('click', () => {
+    state.editingObjectiveId = null;
+    renderObjectiveForm();
+  });
+  document.querySelectorAll('[data-obj-edit]').forEach(el => el.addEventListener('click', () => {
+    state.editingObjectiveId = el.dataset.objEdit;
+    renderObjectiveForm();
+  }));
+  document.querySelectorAll('[data-obj-delete]').forEach(el => el.addEventListener('click', async () => {
+    if (!confirm('¿Eliminar este objetivo?')) return;
+    state.objectives = state.objectives.filter(o => o.id !== el.dataset.objDelete);
+    await setJSON('objectives', state.objectives);
+    renderObjetivos();
+  }));
+  document.querySelectorAll('[data-obj-complete]').forEach(el => el.addEventListener('click', async () => {
+    const o = state.objectives.find(x => x.id === el.dataset.objComplete);
+    if (!o) return;
+    o.completed = !o.completed;
+    if (o.completed) o.progress = 100;
+    await setJSON('objectives', state.objectives);
+    renderObjetivos();
+    renderLogros();
+  }));
+}
+
+function renderObjectiveForm() {
+  const editing = state.editingObjectiveId !== null && state.editingObjectiveId !== undefined;
+  const o = editing ? state.objectives.find(x => x.id === state.editingObjectiveId) : { title: '', category: 'corto', progress: 0 };
+  document.getElementById('objective-form-container').innerHTML = `
+    <div class="bg-surface-container-low border border-primary-container/40 p-sm space-y-sm mt-sm">
+      <input id="obj-title" type="text" placeholder="Título del objetivo" value="${o ? escapeHtml(o.title) : ''}"
+        class="w-full bg-surface-container-lowest border-b border-indigo-400 focus:border-primary-container outline-none px-2 py-2 text-on-surface" />
+      <select id="obj-category" class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface">
+        <option value="corto" ${o.category === 'corto' ? 'selected' : ''}>Corto plazo</option>
+        <option value="medio" ${o.category === 'medio' ? 'selected' : ''}>Medio plazo</option>
+        <option value="largo" ${o.category === 'largo' ? 'selected' : ''}>Largo plazo</option>
+      </select>
+      <div>
+        <div class="flex justify-between text-[11px] font-label-caps text-on-surface-variant mb-1">
+          <span>PROGRESO</span><span id="obj-progress-label">${o.progress}%</span>
+        </div>
+        <input id="obj-progress" type="range" min="0" max="100" value="${o.progress}" class="w-full accent-cyan-400" />
+      </div>
+      <div class="flex gap-2">
+        <button id="obj-save" class="flex-1 py-sm bg-primary-container text-on-primary-container font-data-bold rounded">Guardar</button>
+        <button id="obj-cancel" class="flex-1 py-sm bg-surface-container-high text-on-surface font-data-bold rounded">Cancelar</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('obj-progress').addEventListener('input', (e) => {
+    document.getElementById('obj-progress-label').textContent = e.target.value + '%';
+  });
+  document.getElementById('obj-cancel').addEventListener('click', () => {
+    state.editingObjectiveId = undefined;
+    document.getElementById('objective-form-container').innerHTML = '';
+  });
+  document.getElementById('obj-save').addEventListener('click', async () => {
+    const title = document.getElementById('obj-title').value.trim();
+    if (!title) { showToast('Ponle un título al objetivo', 'error'); return; }
+    const category = document.getElementById('obj-category').value;
+    const progress = Number(document.getElementById('obj-progress').value);
+    if (editing) {
+      Object.assign(o, { title, category, progress, completed: progress >= 100 });
+    } else {
+      state.objectives.push({ id: 'obj-' + Date.now(), title, category, progress, completed: progress >= 100 });
+    }
+    await setJSON('objectives', state.objectives);
+    state.editingObjectiveId = undefined;
+    renderObjetivos();
+  });
+}
+
+/* ============================== RENDER: LOGROS ============================== */
+
+function renderLogros() {
+  const total = totalCoins();
+  const lvl = levelForTotal(total);
+  const unlocked = new Set(computeUnlocked());
+
+  document.getElementById('tab-logros').innerHTML = `
+    <section class="py-base">
+      <div class="space-y-xs">
+        <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Logros y Niveles</h1>
+        <p class="font-label-caps text-label-caps text-on-surface-variant">INVENTARIO DE MEDALLAS</p>
+      </div>
+    </section>
+    <section class="space-y-sm">
+      <h2 class="font-label-caps text-label-caps tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Niveles</h2>
+      <div class="space-y-2">
+        ${LEVELS.map((l, i) => {
+          const idx = i + 1;
+          const reached = idx <= lvl.index;
+          return `
+          <div class="flex items-center justify-between p-sm border ${reached ? 'border-primary-container/50 bg-primary-container/5' : 'border-outline-variant bg-surface-container-lowest'} rounded">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined ${reached ? 'text-primary-container' : 'text-on-surface-variant'}">${reached ? 'military_tech' : 'lock'}</span>
+              <div>
+                <p class="font-data-bold text-data-bold ${reached ? 'text-on-surface' : 'text-on-surface-variant'}">Nivel ${idx} — ${l.name}</p>
+                <p class="font-label-caps text-[10px] text-on-surface-variant">${l.min} ${l.max === Infinity ? '+' : '– ' + l.max} PC</p>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>
+    <section class="space-y-sm">
+      <h2 class="font-label-caps text-label-caps tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Logros</h2>
+      <div class="grid grid-cols-3 gap-sm">
+        ${ACHIEVEMENTS.map(a => {
+          const done = unlocked.has(a.id);
+          return `
+          <div class="bg-surface-container-lowest p-sm border border-outline-variant flex flex-col items-center text-center gap-2 ${done ? '' : 'opacity-50 grayscale'}">
+            <span class="material-symbols-outlined text-4xl ${done ? 'text-primary-container cyber-glow-primary bg-primary-container/10' : 'text-on-surface-variant bg-surface-container-high'} rounded-full p-2">${a.icon}</span>
+            <span class="font-label-caps text-[10px] text-on-surface">${a.name.toUpperCase()}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+/* ============================== RENDER: CONFIG ============================== */
+
+function renderConfig() {
+  document.getElementById('tab-config').innerHTML = `
+    <section class="py-base">
+      <div class="space-y-xs">
+        <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">Configuración</h1>
+        <p class="font-label-caps text-label-caps text-on-surface-variant">INVENTARIO DE MISIONES</p>
+      </div>
+    </section>
+    <section class="space-y-sm">
+      <h2 class="font-label-caps text-label-caps tracking-widest text-on-surface-variant uppercase border-b border-outline-variant pb-xs">Avatar</h2>
+      <div class="flex items-center gap-md">
+        <div class="w-16 h-16 rounded-full border-2 border-primary-container overflow-hidden flex items-center justify-center bg-surface-container-lowest">
+          ${state.avatar ? `<img src="${state.avatar}" class="w-full h-full object-cover" />` : `<span class="material-symbols-outlined text-primary-container">shield_person</span>`}
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="px-sm py-xs bg-surface-container-high text-on-surface font-data-bold text-sm rounded cursor-pointer text-center">
+            Subir foto
+            <input type="file" accept="image/*" id="avatar-file-input" class="hidden" />
+          </label>
+          ${state.avatar ? `<button id="btn-remove-avatar" type="button" class="px-sm py-xs border border-error/50 text-error font-data-bold text-sm rounded">Quitar avatar</button>` : ''}
+        </div>
+      </div>
+    </section>
+    <section class="space-y-md">
+      <button id="btn-new-habit" class="w-full py-sm border-2 border-dashed border-primary-container/50 text-primary-container font-data-bold rounded flex items-center justify-center gap-2 hover:bg-primary-container/10 transition-colors">
+        <span class="material-symbols-outlined">add</span> Crear Nuevo Hábito
+      </button>
+      <div id="habit-form-container"></div>
+      <div class="space-y-2 mt-4" id="habits-config-list">
+        ${state.habits.length === 0 ? emptyState('No hay hábitos configurados.') :
+          state.habits.map(h => `
+          <div class="bg-surface-container-low border border-outline-variant p-sm flex items-center justify-between">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-on-surface-variant">${h.icon}</span>
+              <div>
+                <span class="font-data-bold text-on-surface block">${escapeHtml(h.name)}</span>
+                <span class="font-label-caps text-[10px] text-on-surface-variant">${h.kind === 'boolean' ? (h.coinValue >= 0 ? '+' : '') + h.coinValue + ' PC' : (h.coinsPerUnit >= 0 ? '+' : '') + h.coinsPerUnit + ' PC/' + (h.unit || 'u')} · ${h.frequency === 'ocasional' ? 'OCASIONAL' : 'DIARIO'}</span>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <span data-habit-edit="${h.id}" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+              <span data-habit-delete="${h.id}" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-error">delete</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </section>
+    <section class="pt-lg border-t border-outline-variant">
+      <button id="btn-reset-all" class="w-full py-sm border border-error/50 text-error font-data-bold rounded hover:bg-error/10 transition-colors">Reiniciar todos los datos</button>
+    </section>
+  `;
+
+  document.getElementById('avatar-file-input').addEventListener('change', handleAvatarFile);
+  const removeAvatarBtn = document.getElementById('btn-remove-avatar');
+  if (removeAvatarBtn) removeAvatarBtn.addEventListener('click', removeAvatar);
+
+  document.getElementById('btn-new-habit').addEventListener('click', () => {
+    state.editingHabitId = null;
+    renderHabitForm();
+  });
+  document.querySelectorAll('[data-habit-edit]').forEach(el => el.addEventListener('click', () => {
+    state.editingHabitId = el.dataset.habitEdit;
+    renderHabitForm();
+  }));
+  document.querySelectorAll('[data-habit-delete]').forEach(el => el.addEventListener('click', async () => {
+    if (!confirm('¿Eliminar este hábito? Los registros históricos que lo usan dejarán de contar.')) return;
+    state.habits = state.habits.filter(h => h.id !== el.dataset.habitDelete);
+    await setJSON('habits', state.habits);
+    renderConfig();
+    renderAll();
+  }));
+  document.getElementById('btn-reset-all').addEventListener('click', async () => {
+    if (!confirm('Esto borrará TODOS tus hábitos, check-ins y objetivos. ¿Seguro?')) return;
+    state.habits = [];
+    state.checkins = {};
+    state.objectives = [];
+    state.unlocked = [];
+    state.avatar = null;
+    await Promise.all([setJSON('habits', []), setJSON('checkins', {}), setJSON('objectives', []), setJSON('unlocked', []), setJSON('avatar', null)]);
+    updateHeaderAvatar();
+    renderAll();
+  });
+}
+
+function renderHabitForm() {
+  const editing = state.editingHabitId !== null && state.editingHabitId !== undefined;
+  const h = editing ? habitById(state.editingHabitId) : { name: '', icon: 'star', kind: 'boolean', coinValue: 10, coinsPerUnit: 1, unit: 'min' };
+  document.getElementById('habit-form-container').innerHTML = `
+    <div class="bg-surface-container-low border border-primary-container/40 p-sm space-y-sm">
+      <input id="habit-name" type="text" placeholder="Nombre del hábito" value="${h ? escapeHtml(h.name) : ''}"
+        class="w-full bg-surface-container-lowest border-b border-indigo-400 focus:border-primary-container outline-none px-2 py-2 text-on-surface" />
+      <select id="habit-icon" class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface">
+        ${ICON_OPTIONS.map(o => `<option value="${o.value}" ${h.icon === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+      </select>
+      <select id="habit-kind" class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface">
+        <option value="boolean" ${h.kind === 'boolean' ? 'selected' : ''}>Sí / No (una vez al día)</option>
+        <option value="counter" ${h.kind === 'counter' ? 'selected' : ''}>Cantidad (minutos, veces...)</option>
+      </select>
+      <select id="habit-frequency" class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface">
+        <option value="diario" ${!h.frequency || h.frequency === 'diario' ? 'selected' : ''}>Diario — aparece cada día en el check-in</option>
+        <option value="ocasional" ${h.frequency === 'ocasional' ? 'selected' : ''}>Ocasional — lo añades el día que aplique</option>
+      </select>
+      <div id="habit-unit-wrap" class="${h.kind === 'counter' ? '' : 'hidden'}">
+        <input id="habit-unit" type="text" placeholder="Unidad (ej. min, vasos)" value="${h.unit || 'min'}"
+          class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface" />
+      </div>
+      <div>
+        <label class="font-label-caps text-[10px] text-on-surface-variant" id="habit-coin-label">${h.kind === 'boolean' ? 'Monedas al marcarlo (+ suma / - resta)' : 'Monedas por unidad (+ suma / - resta)'}</label>
+        <input id="habit-coins" type="number" value="${h.kind === 'boolean' ? h.coinValue : h.coinsPerUnit}"
+          class="w-full bg-surface-container-lowest border-b border-indigo-400 outline-none px-2 py-2 text-on-surface" />
+      </div>
+      <div class="flex gap-2">
+        <button id="habit-save" class="flex-1 py-sm bg-primary-container text-on-primary-container font-data-bold rounded">Guardar</button>
+        <button id="habit-cancel" class="flex-1 py-sm bg-surface-container-high text-on-surface font-data-bold rounded">Cancelar</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('habit-kind').addEventListener('change', (e) => {
+    const isCounter = e.target.value === 'counter';
+    document.getElementById('habit-unit-wrap').classList.toggle('hidden', !isCounter);
+    document.getElementById('habit-coin-label').textContent = isCounter ? 'Monedas por unidad (+ suma / - resta)' : 'Monedas al marcarlo (+ suma / - resta)';
+  });
+  document.getElementById('habit-cancel').addEventListener('click', () => {
+    state.editingHabitId = undefined;
+    document.getElementById('habit-form-container').innerHTML = '';
+  });
+  document.getElementById('habit-save').addEventListener('click', async () => {
+    const name = document.getElementById('habit-name').value.trim();
+    if (!name) { showToast('Ponle un nombre al hábito', 'error'); return; }
+    const icon = document.getElementById('habit-icon').value;
+    const kind = document.getElementById('habit-kind').value;
+    const coins = Number(document.getElementById('habit-coins').value) || 0;
+    const unit = document.getElementById('habit-unit') ? document.getElementById('habit-unit').value.trim() || 'min' : 'min';
+    const frequency = document.getElementById('habit-frequency').value;
+
+    if (editing) {
+      Object.assign(h, { name, icon, kind, unit, frequency, coinValue: coins, coinsPerUnit: coins });
+    } else {
+      state.habits.push({
+        id: 'habit-' + Date.now(),
+        name, icon, kind, unit, frequency,
+        coinValue: coins,
+        coinsPerUnit: coins
+      });
+    }
+    await setJSON('habits', state.habits);
+    state.editingHabitId = undefined;
+    renderConfig();
+  });
+}
+
+/* ============================== RENDER GENERAL ============================== */
+
+function renderAll() {
+  document.getElementById('header-coins').textContent = `${totalCoins()} PC`;
+  renderHome();
+  renderCheckin();
+  renderMes();
+  renderObjetivos();
+  renderLogros();
+  renderConfig();
+}
+
+/* ============================== INIT ============================== */
+
+async function init() {
+  const [habits, checkins, objectives, unlocked, avatar] = await Promise.all([
+    getJSON('habits', null),
+    getJSON('checkins', {}),
+    getJSON('objectives', []),
+    getJSON('unlocked', []),
+    getJSON('avatar', null)
+  ]);
+
+  if (habits === null) {
+    state.habits = DEFAULT_HABITS;
+    await setJSON('habits', DEFAULT_HABITS);
+  } else {
+    state.habits = habits;
+  }
+  state.checkins = checkins || {};
+  state.objectives = objectives || [];
+  state.unlocked = unlocked || [];
+  state.avatar = avatar || null;
+
+  updateHeaderAvatar();
+  switchTab('inicio');
+  document.getElementById('loading-overlay').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
